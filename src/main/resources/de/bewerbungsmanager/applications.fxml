@@ -23,6 +23,7 @@
             </columns>
         </TableView>
         <Label text="Dokumente der ausgewählten Bewerbung:"></Label>
+        <Button text="Bewerbung bearbeiten" onAction="#bewerbungBearbeiten"></Button>
         <ListView fx:id="dokumentenListe" prefHeight="120.0" minHeight="120.0" VBox.vgrow="ALWAYS"></ListView>
         <Button text="Dokument hinzufügen" onAction="#dokumentHinzufuegen"></Button>
         <Button text="Neue Bewerbung" onAction="#neueBewerbung"></Button>

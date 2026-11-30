@@ -44,7 +44,7 @@ public class NewApplicationController {
     public void bearbeiten(Bewerbung bewerbung) {
         zuBearbeitendeBewerbung = bewerbung;
 
-        unternehmenField.setText(bewerbung.getStelle());
+        unternehmenField.setText(bewerbung.getUnternehmen());
         stelleField.setText(bewerbung.getStelle());
         statusBox.setValue(bewerbung.getStatus());
 
