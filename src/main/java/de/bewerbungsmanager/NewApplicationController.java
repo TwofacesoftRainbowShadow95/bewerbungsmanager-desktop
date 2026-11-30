@@ -22,6 +22,8 @@ public class NewApplicationController {
 
     private ApplicationsController applicationsController;
 
+    private Bewerbung zuBearbeitendeBewerbung;
+
     @FXML
     private void initialize() {
         statusBox.getItems().addAll(
@@ -37,6 +39,16 @@ public class NewApplicationController {
 
     public void setApplicationsController(ApplicationsController controller) {
         this.applicationsController = controller;
+    }
+
+    public void bearbeiten(Bewerbung bewerbung) {
+        zuBearbeitendeBewerbung = bewerbung;
+
+        unternehmenField.setText(bewerbung.getStelle());
+        stelleField.setText(bewerbung.getStelle());
+        statusBox.setValue(bewerbung.getStatus());
+
+        erinnerungsIntervallField.setText(String.valueOf(bewerbung.getErinnerungsIntervall()));
     }
 
     @FXML

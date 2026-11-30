@@ -23,6 +23,9 @@ public class App extends Application {
 
         List<Bewerbung> bewerbungen = Datenbank.laden();
 
+        Bewerbung test = new Bewerbung(3, "Test GmbH", "Java-Entwicklerin", "Vorstellungsgespräch", 7);
+        Datenbank.aktualisieren(test);
+
         for (Bewerbung bewerbung : bewerbungen) {
             System.out.println(bewerbung.getUnternehmen());
             System.out.println(bewerbung.getStelle());
