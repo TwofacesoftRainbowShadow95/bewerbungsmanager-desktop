@@ -89,11 +89,19 @@ public class NewApplicationController {
             return;
         }
 
-        Bewerbung neueBewerbung = new Bewerbung(unternehmen, stelle, status, erinnerungsIntervall);
+        if (zuBearbeitendeBewerbung == null) {
+            Bewerbung neueBewerbung = new Bewerbung(unternehmen, stelle, status, erinnerungsIntervall);
+            Datenbank.speichern(neueBewerbung);
+            applicationsController.bewerbungHinzufuegen(neueBewerbung);
+        } else {
+            zuBearbeitendeBewerbung.setUnternehmen(unternehmen);
+            zuBearbeitendeBewerbung.setStelle(stelle);
+            zuBearbeitendeBewerbung.setStatus(status);
+            zuBearbeitendeBewerbung.setErinnerungsIntervall(erinnerungsIntervall);
 
-        Datenbank.speichern(neueBewerbung);
+            Datenbank.aktualisieren(zuBearbeitendeBewerbung);
+        }
 
-        applicationsController.bewerbungHinzufuegen(neueBewerbung);
         unternehmenField.getScene().getWindow().hide();
     }
 }

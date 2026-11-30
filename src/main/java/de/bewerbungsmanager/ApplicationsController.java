@@ -163,6 +163,28 @@ public class ApplicationsController {
     }
 
     @FXML
+    private void bewerbungBearbeiten() throws IOException {
+        Bewerbung ausgewaehlteBewerbung = applicationsTable.getSelectionModel().getSelectedItem();
+
+        if (ausgewaehlteBewerbung == null) {
+            System.out.println("Bitte zuerst eine Bewerbung auswählen!");
+            return;
+        }
+
+        FXMLLoader loader = new FXMLLoader(App.class.getResource("new-application.fxml"));
+
+        Parent root = loader.load();
+
+        NewApplicationController controller = loader.getController();
+        controller.bearbeiten(ausgewaehlteBewerbung);
+
+        Stage fenster = new Stage();
+        fenster.setTitle("Bewerbung bearbeiten");
+        fenster.setScene(new Scene(root));
+        fenster.show();
+    }
+
+    @FXML
     private void dokumentHinzufuegen() {
         Bewerbung ausgewaehlteBewerbung = applicationsTable.getSelectionModel().getSelectedItem();
 
