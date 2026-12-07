@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,7 +19,13 @@ public class Datenbank {
         Files.createDirectories(datenOrdner);
         Path datenbankDatei = datenOrdner.resolve("bewerbungsmanager.db");
         String url = "jdbc:sqlite:" + datenbankDatei;
-        return DriverManager.getConnection(url);
+        Connection verbindung = DriverManager.getConnection(url);
+
+        Statement statement = verbindung.createStatement();
+        statement.execute("PRAGMA foreign_keys = ON;");
+        statement.close();
+
+        return verbindung;
     }
 
     public static void verbindungTesten() {
@@ -43,10 +50,28 @@ public class Datenbank {
                     stelle TEXT NOT NULL,
                     status TEXT,
                     erinnerungs_intervall INTEGER,
+                    naechste_erinnerung TEXT,
                     kontakt TEXT,
                     notizen TEXT)""";
 
             statement.execute(sql);
+
+            try (ResultSet spalten = verbindung.getMetaData().getColumns(null, null, "bewerbungen",
+                    "naechste_erinnerung")) {
+                if (!spalten.next()) {
+                    statement.execute("ALTER TABLE bewerbungen ADD COLUMN naechste_erinnerung TEXT");
+                }
+            }
+
+            String dokumenteSql = """
+                    CREATE TABLE IF NOT EXISTS bewerbungsdokumente (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    bewerbung_id INTEGER NOT NULL,
+                    dateipfad TEXT NOT NULL,
+                    FOREIGN KEY (bewerbung_id) REFERENCES bewerbungen(id)
+                    )
+                    """;
+            statement.execute(dokumenteSql);
             System.out.println("Tabelle bewerbungen wurde erstellt!");
 
         } catch (Exception e) {
@@ -58,8 +83,8 @@ public class Datenbank {
     public static void speichern(Bewerbung bewerbung) {
         String sql = """
                 INSERT INTO bewerbungen
-                (unternehmen, stelle, status, erinnerungs_intervall)
-                VALUES(?, ?, ?, ?)
+                (unternehmen, stelle, status, erinnerungs_intervall, naechste_erinnerung)
+                VALUES(?, ?, ?, ?, ?)
                 """;
 
         try (Connection verbindung = verbinden();
@@ -69,6 +94,8 @@ public class Datenbank {
             statement.setString(2, bewerbung.getStelle());
             statement.setString(3, bewerbung.getStatus());
             statement.setInt(4, bewerbung.getErinnerungsIntervall());
+            statement.setString(5,
+                    bewerbung.getNaechsteErinnerung() == null ? null : bewerbung.getNaechsteErinnerung().toString());
 
             statement.executeUpdate();
 
@@ -89,13 +116,60 @@ public class Datenbank {
         }
     }
 
+    public static void dokumentSpeichern(int bewerbungId, String dateipfad) {
+        String sql = """
+                INSERT INTO bewerbungsdokumente (bewerbung_id, dateipfad)
+                VALUES(?, ?)
+                """;
+        try (Connection verbindung = verbinden();
+                PreparedStatement statement = verbindung.prepareStatement(sql)) {
+
+            statement.setInt(1, bewerbungId);
+            statement.setString(2, dateipfad);
+            statement.executeUpdate();
+            System.out.println("Dokument wurde gespeichert!");
+
+        } catch (Exception e) {
+            System.out.println("Fehler beim Speichern des Dokuments!");
+            e.printStackTrace();
+        }
+    }
+
+    public static List<String> dokumenteLaden(int bewerbungId) {
+        List<String> dokumente = new ArrayList<>();
+
+        String spl = """
+                SELECT dateipfad
+                FROM bewerbungsdokumente
+                WHERE bewerbung_id = ?
+                """;
+        try (Connection verbindung = verbinden();
+                PreparedStatement statement = verbindung.prepareStatement(spl)) {
+
+            statement.setInt(1, bewerbungId);
+
+            try (ResultSet ergebnis = statement.executeQuery()) {
+                while (ergebnis.next()) {
+                    String dateipfad = ergebnis.getString("dateipfad");
+                    dokumente.add(dateipfad);
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Fehler beim Laden der Dokumente!");
+            e.printStackTrace();
+        }
+
+        return dokumente;
+    }
+
     public static void aktualisieren(Bewerbung bewerbung) {
         String sql = """
                 UPDATE bewerbungen
                 SET unternehmen = ?,
                     stelle = ?,
                     status = ?,
-                    erinnerungs_intervall = ?
+                    erinnerungs_intervall = ?,
+                    naechste_erinnerung = ?
                 WHERE id = ?
                 """;
 
@@ -106,7 +180,9 @@ public class Datenbank {
             statement.setString(2, bewerbung.getStelle());
             statement.setString(3, bewerbung.getStatus());
             statement.setInt(4, bewerbung.getErinnerungsIntervall());
-            statement.setInt(5, bewerbung.getId());
+            statement.setString(5,
+                    bewerbung.getNaechsteErinnerung() == null ? null : bewerbung.getNaechsteErinnerung().toString());
+            statement.setInt(6, bewerbung.getId());
 
             statement.executeUpdate();
 
@@ -150,8 +226,11 @@ public class Datenbank {
                 String stelle = ergebnis.getString("stelle");
                 String status = ergebnis.getString("status");
                 int intervall = ergebnis.getInt("erinnerungs_intervall");
+                String erinnerungText = ergebnis.getString("naechste_erinnerung");
+                LocalDate naechsteErinnerung = erinnerungText == null ? null : LocalDate.parse(erinnerungText);
 
-                Bewerbung neueBewerbung = new Bewerbung(id, unternehmen, stelle, status, intervall); // hier werden
+                Bewerbung neueBewerbung = new Bewerbung(id, unternehmen, stelle, status, intervall, naechsteErinnerung); // hier
+                                                                                                                         // werden
                 // Java-Objekte erstellt (für die graphische Oberfläche zur Darstellung der
                 // Objekte der SQLite?) für die ArrayList als Ausgabe.
 

@@ -1,5 +1,7 @@
 package de.bewerbungsmanager;
 
+import java.time.LocalDate;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ComboBox;
@@ -89,8 +91,11 @@ public class NewApplicationController {
             return;
         }
 
+        LocalDate naechsteErinnerung = LocalDate.now().plusDays(erinnerungsIntervall);
+
         if (zuBearbeitendeBewerbung == null) {
-            Bewerbung neueBewerbung = new Bewerbung(unternehmen, stelle, status, erinnerungsIntervall);
+            Bewerbung neueBewerbung = new Bewerbung(unternehmen, stelle, status, erinnerungsIntervall,
+                    naechsteErinnerung);
             Datenbank.speichern(neueBewerbung);
             applicationsController.bewerbungHinzufuegen(neueBewerbung);
         } else {
@@ -98,8 +103,10 @@ public class NewApplicationController {
             zuBearbeitendeBewerbung.setStelle(stelle);
             zuBearbeitendeBewerbung.setStatus(status);
             zuBearbeitendeBewerbung.setErinnerungsIntervall(erinnerungsIntervall);
+            zuBearbeitendeBewerbung.setNaechsteErinnerung(naechsteErinnerung);
 
             Datenbank.aktualisieren(zuBearbeitendeBewerbung);
+            applicationsController.bewerbungAktualisieren(zuBearbeitendeBewerbung);
         }
 
         unternehmenField.getScene().getWindow().hide();

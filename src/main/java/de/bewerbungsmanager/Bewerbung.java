@@ -1,5 +1,6 @@
 package de.bewerbungsmanager;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class Bewerbung {
@@ -8,18 +9,23 @@ public class Bewerbung {
     private String stelle;
     private String status;
     private int erinnerungsIntervall;
+    private LocalDate naechsteErinnerung;
     private ArrayList<String> dokumente = new ArrayList<>();
 
-    public Bewerbung(int id, String unternehmen, String stelle, String status, int erinnerungsIntervall) {
+    public Bewerbung(int id, String unternehmen, String stelle, String status, int erinnerungsIntervall,
+            LocalDate naechsteErinnerung) {
         this.id = id;
         this.unternehmen = unternehmen;
         this.stelle = stelle;
         this.status = status;
         this.erinnerungsIntervall = erinnerungsIntervall;
+        this.naechsteErinnerung = naechsteErinnerung;
+
     }
 
-    public Bewerbung(String unternehmen, String stelle, String status, int erinnerungs_intervall) {
-        this(0, unternehmen, stelle, status, erinnerungs_intervall);
+    public Bewerbung(String unternehmen, String stelle, String status, int erinnerungs_intervall,
+            LocalDate naechsteErinnerung) {
+        this(0, unternehmen, stelle, status, erinnerungs_intervall, naechsteErinnerung);
     }
 
     public int getId() {
@@ -60,6 +66,14 @@ public class Bewerbung {
 
     public void setErinnerungsIntervall(int erinnerungsIntervall) {
         this.erinnerungsIntervall = erinnerungsIntervall;
+    }
+
+    public LocalDate getNaechsteErinnerung() {
+        return naechsteErinnerung;
+    }
+
+    public void setNaechsteErinnerung(LocalDate naechsteErinnerung) {
+        this.naechsteErinnerung = naechsteErinnerung;
     }
 
     public void dokumentHinzufuegen(String dateipfad) {

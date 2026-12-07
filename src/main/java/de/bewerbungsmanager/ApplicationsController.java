@@ -48,6 +48,10 @@ public class ApplicationsController {
         bewerbungen.add(bewerbung);
     }
 
+    public void bewerbungAktualisieren(Bewerbung bewerbung) {
+        applicationsTable.refresh();
+    }
+
     private ApplicationsController applicationsController;
 
     public void setApplicationsController(ApplicationsController controller) {
@@ -108,7 +112,7 @@ public class ApplicationsController {
                     System.out.println("Listeneinträge nach dem Leeren: " + dokumentenListe.getItems());
 
                     if (neueBewerbung != null) {
-                        for (String dateipfad : neueBewerbung.getDokumente()) {
+                        for (String dateipfad : Datenbank.dokumenteLaden(neueBewerbung.getId())) {
                             dokumentenListe.getItems().add(new java.io.File(dateipfad).getName());
                         }
                     }
@@ -176,6 +180,7 @@ public class ApplicationsController {
         Parent root = loader.load();
 
         NewApplicationController controller = loader.getController();
+        controller.setApplicationsController(this);
         controller.bearbeiten(ausgewaehlteBewerbung);
 
         Stage fenster = new Stage();
@@ -204,9 +209,15 @@ public class ApplicationsController {
         if (ausgewaehlteDatei == null) {
             return;
         }
+
         System.out.println("Datei ausgewählt" + ausgewaehlteDatei.getAbsolutePath());
+
         ausgewaehlteBewerbung.dokumentHinzufuegen(ausgewaehlteDatei.getAbsolutePath());
+
+        Datenbank.dokumentSpeichern(ausgewaehlteBewerbung.getId(), ausgewaehlteDatei.getAbsolutePath());
+
         dokumentenListe.getItems().add(new java.io.File(ausgewaehlteDatei.getAbsolutePath()).getName());
+
         System.out.println("Einträge in der Liste: " + dokumentenListe.getItems());
     }
 }
