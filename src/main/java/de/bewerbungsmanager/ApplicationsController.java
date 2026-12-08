@@ -6,16 +6,21 @@ import java.io.File;
 import java.io.IOException;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.control.ListView;
+import javafx.scene.layout.HBox;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.Alert.AlertType;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
+
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -25,7 +30,7 @@ public class ApplicationsController {
     private TableView<Bewerbung> applicationsTable;
 
     @FXML
-    private ListView<String> dokumentenListe;
+    private ListView<BewerbungsDokument> dokumentenListe;
 
     @FXML
     private TableColumn<Bewerbung, String> unternehmenColumn;
@@ -63,6 +68,53 @@ public class ApplicationsController {
         bewerbungen.addAll(Datenbank.laden());
 
         applicationsTable.setItems(bewerbungen);
+
+        dokumentenListe.setCellFactory(liste -> new ListCell<>() {
+            @Override
+            protected void updateItem(BewerbungsDokument dokument, boolean empty) {
+                super.updateItem(dokument, empty);
+
+                if (empty || dokument == null) {
+                    setGraphic(null);
+                    setText(null);
+                } else {
+
+                    Label dateiname = new Label(new File(dokument.getDateipfad()).getName());
+
+                    Button loeschenButton = new Button("X");
+
+                    loeschenButton.setStyle(
+                            "-fx-text-fill: red; " +
+                                    "-fx-background-color: transparent; " +
+                                    "-fx-font-weight: bold; " +
+                                    "-fx-cursor: hand;");
+
+                    loeschenButton.setOnAction(event -> {
+
+                        Alert bestaetigung = new Alert(Alert.AlertType.CONFIRMATION);
+
+                        bestaetigung.setTitle("Dokument löschen");
+                        bestaetigung.setHeaderText("Dokument wirklich entfernen?");
+                        bestaetigung.setContentText(dateiname.getText());
+
+                        if (bestaetigung.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+                            boolean geloescht = Datenbank.dokumentLoeschen(dokument.getId());
+
+                            if (geloescht) {
+                                getListView().getItems().remove(dokument);
+                            } else {
+                                System.out.print("Dokument konnte nicht gelöscht werden!");
+                            }
+                        }
+                    });
+
+                    HBox zeile = new HBox(10, dateiname, loeschenButton);
+
+                    setText(null);
+                    setGraphic(zeile);
+                }
+            }
+        });
 
         unternehmenColumn.setCellValueFactory(new PropertyValueFactory<>("unternehmen"));
 
@@ -112,8 +164,8 @@ public class ApplicationsController {
                     System.out.println("Listeneinträge nach dem Leeren: " + dokumentenListe.getItems());
 
                     if (neueBewerbung != null) {
-                        for (String dateipfad : Datenbank.dokumenteLaden(neueBewerbung.getId())) {
-                            dokumentenListe.getItems().add(new java.io.File(dateipfad).getName());
+                        for (BewerbungsDokument dokument : Datenbank.dokumenteLaden(neueBewerbung.getId())) {
+                            dokumentenListe.getItems().add(dokument);
                         }
                     }
                 });
@@ -212,11 +264,20 @@ public class ApplicationsController {
 
         System.out.println("Datei ausgewählt" + ausgewaehlteDatei.getAbsolutePath());
 
-        ausgewaehlteBewerbung.dokumentHinzufuegen(ausgewaehlteDatei.getAbsolutePath());
+        String dateipfad = ausgewaehlteDatei.getAbsolutePath();
 
-        Datenbank.dokumentSpeichern(ausgewaehlteBewerbung.getId(), ausgewaehlteDatei.getAbsolutePath());
+        int dokumentId = Datenbank.dokumentSpeichern(ausgewaehlteBewerbung.getId(), dateipfad);
 
-        dokumentenListe.getItems().add(new java.io.File(ausgewaehlteDatei.getAbsolutePath()).getName());
+        if (dokumentId == -1) {
+            System.out.println("Dokument konnte nicht gespeichert werden!");
+            return;
+        }
+
+        ausgewaehlteBewerbung.dokumentHinzufuegen(dateipfad);
+
+        BewerbungsDokument dokument = new BewerbungsDokument(dokumentId, dateipfad);
+
+        dokumentenListe.getItems().add(dokument);
 
         System.out.println("Einträge in der Liste: " + dokumentenListe.getItems());
     }

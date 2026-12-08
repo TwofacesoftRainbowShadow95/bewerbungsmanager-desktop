@@ -116,30 +116,38 @@ public class Datenbank {
         }
     }
 
-    public static void dokumentSpeichern(int bewerbungId, String dateipfad) {
+    public static int dokumentSpeichern(int bewerbungId, String dateipfad) {
         String sql = """
                 INSERT INTO bewerbungsdokumente (bewerbung_id, dateipfad)
                 VALUES(?, ?)
                 """;
         try (Connection verbindung = verbinden();
-                PreparedStatement statement = verbindung.prepareStatement(sql)) {
+                PreparedStatement statement = verbindung.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             statement.setInt(1, bewerbungId);
             statement.setString(2, dateipfad);
+
             statement.executeUpdate();
-            System.out.println("Dokument wurde gespeichert!");
+
+            try (ResultSet ergebnis = statement.getGeneratedKeys()) {
+                if (ergebnis.next()) {
+                    return ergebnis.getInt(1);
+                }
+            }
 
         } catch (Exception e) {
-            System.out.println("Fehler beim Speichern des Dokuments!");
             e.printStackTrace();
         }
+
+        return -1;
     }
 
-    public static List<String> dokumenteLaden(int bewerbungId) {
-        List<String> dokumente = new ArrayList<>();
+    public static List<BewerbungsDokument> dokumenteLaden(int bewerbungId) {
+
+        List<BewerbungsDokument> dokumente = new ArrayList<>();
 
         String spl = """
-                SELECT dateipfad
+                SELECT id, dateipfad
                 FROM bewerbungsdokumente
                 WHERE bewerbung_id = ?
                 """;
@@ -148,18 +156,43 @@ public class Datenbank {
 
             statement.setInt(1, bewerbungId);
 
-            try (ResultSet ergebnis = statement.executeQuery()) {
-                while (ergebnis.next()) {
-                    String dateipfad = ergebnis.getString("dateipfad");
-                    dokumente.add(dateipfad);
-                }
+            ResultSet ergebnis = statement.executeQuery();
+
+            while (ergebnis.next()) {
+
+                int id = ergebnis.getInt("id");
+                String dateipfad = ergebnis.getString("dateipfad");
+
+                BewerbungsDokument dokument = new BewerbungsDokument(id, dateipfad);
+
+                dokumente.add(dokument);
             }
         } catch (Exception e) {
-            System.out.println("Fehler beim Laden der Dokumente!");
             e.printStackTrace();
         }
 
         return dokumente;
+    }
+
+    public static boolean dokumentLoeschen(int dokumentId) {
+
+        String sql = """
+                DELETE FROM bewerbungsdokumente
+                WHERE id = ?
+                """;
+
+        try (Connection verbindung = verbinden();
+                PreparedStatement statement = verbindung.prepareStatement(sql)) {
+
+            statement.setInt(1, dokumentId);
+
+            int betroffeneZeilen = statement.executeUpdate();
+
+            return betroffeneZeilen > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public static void aktualisieren(Bewerbung bewerbung) {
