@@ -13,6 +13,8 @@ import java.util.List;
  */
 public class App extends Application {
 
+    private ErinnerungsDienst erinnerungsDienst;
+
     private static Scene scene;
 
     @Override
@@ -21,12 +23,8 @@ public class App extends Application {
         Datenbank.verbindungTesten();
         Datenbank.tabellenErstellen();
 
-        List<Bewerbung> bewerbungen = Datenbank.laden();
-
-        for (Bewerbung bewerbung : bewerbungen) {
-            System.out.println(bewerbung.getUnternehmen());
-            System.out.println(bewerbung.getStelle());
-        }
+        erinnerungsDienst = new ErinnerungsDienst();
+        erinnerungsDienst.starten();
 
         scene = new Scene(loadFXML("primary"), 640, 480);
         stage.setTitle("Mein BewerbungsManager");

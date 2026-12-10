@@ -228,13 +228,29 @@ public class Datenbank {
     }
 
     public static boolean loeschen(int id) {
-        String sql = "DELETE FROM bewerbungen WHERE id = ?";
+        String dokumenteSql = "DELETE FROM bewerbungsdokumente WHERE bewerbung_id = ?";
+        String bewerbungSql = "DELETE FROM bewerbungen WHERE id = ?";
 
-        try (Connection verbindung = verbinden();
-                PreparedStatement statement = verbindung.prepareStatement(sql)) {
-            statement.setInt(1, id);
-            int betroffeneZeilen = statement.executeUpdate();
-            return betroffeneZeilen > 0;
+        try (Connection verbindung = verbinden()) {
+
+            verbindung.setAutoCommit(false);
+
+            try (PreparedStatement dokuStatement = verbindung.prepareStatement(dokumenteSql);
+                    PreparedStatement bewerbungStatement = verbindung.prepareStatement(bewerbungSql)) {
+
+                dokuStatement.setInt(1, id);
+                dokuStatement.executeUpdate();
+
+                bewerbungStatement.setInt(1, id);
+                int betroffeneZeilen = bewerbungStatement.executeUpdate();
+
+                verbindung.commit();
+
+                return betroffeneZeilen > 0;
+            } catch (Exception e) {
+                verbindung.rollback();
+                throw e;
+            }
 
         } catch (Exception e) {
             System.out.println("Fehler beim Löschen der Bewerbung!");

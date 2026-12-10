@@ -2,10 +2,10 @@ package de.bewerbungsmanager;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import java.io.File;
-import java.io.IOException;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
@@ -23,6 +23,10 @@ import javafx.scene.Scene;
 
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDate;
 
 public class ApplicationsController {
 
@@ -43,6 +47,9 @@ public class ApplicationsController {
 
     @FXML
     private TableColumn<Bewerbung, Integer> erinnerungColumn;
+
+    @FXML
+    private TableColumn<Bewerbung, LocalDate> naechsteErinnColumn;
 
     @FXML
     private TableColumn<Bewerbung, Void> aktionenColumn;
@@ -123,6 +130,8 @@ public class ApplicationsController {
         statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
 
         erinnerungColumn.setCellValueFactory(new PropertyValueFactory<>("erinnerungsIntervall"));
+
+        naechsteErinnColumn.setCellValueFactory(new PropertyValueFactory<>("naechsteErinnerung"));
 
         aktionenColumn.setCellFactory(spalte -> new TableCell<Bewerbung, Void>() {
 
