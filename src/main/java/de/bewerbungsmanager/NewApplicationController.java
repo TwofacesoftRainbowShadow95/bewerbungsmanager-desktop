@@ -3,10 +3,11 @@ package de.bewerbungsmanager;
 import java.time.LocalDate;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextField;
 
 public class NewApplicationController {
 
@@ -21,6 +22,9 @@ public class NewApplicationController {
 
     @FXML
     private TextField erinnerungsIntervallField;
+
+    @FXML
+    private CheckBox erinnerungAktivBox;
 
     private ApplicationsController applicationsController;
 
@@ -51,6 +55,7 @@ public class NewApplicationController {
         statusBox.setValue(bewerbung.getStatus());
 
         erinnerungsIntervallField.setText(String.valueOf(bewerbung.getErinnerungsIntervall()));
+        erinnerungAktivBox.setSelected(bewerbung.isErinnerungAktiv());
     }
 
     @FXML
@@ -91,11 +96,13 @@ public class NewApplicationController {
             return;
         }
 
-        LocalDate naechsteErinnerung = LocalDate.now().plusDays(erinnerungsIntervall);
+        LocalDate naechsteErinnerung = erinnerungAktivBox.isSelected() ? LocalDate.now().plusDays(erinnerungsIntervall)
+                : null;
 
         if (zuBearbeitendeBewerbung == null) {
             Bewerbung neueBewerbung = new Bewerbung(unternehmen, stelle, status, erinnerungsIntervall,
                     naechsteErinnerung);
+            neueBewerbung.setErinnerungAktiv(erinnerungAktivBox.isSelected());
             Datenbank.speichern(neueBewerbung);
             applicationsController.bewerbungHinzufuegen(neueBewerbung);
         } else {
@@ -104,6 +111,7 @@ public class NewApplicationController {
             zuBearbeitendeBewerbung.setStatus(status);
             zuBearbeitendeBewerbung.setErinnerungsIntervall(erinnerungsIntervall);
             zuBearbeitendeBewerbung.setNaechsteErinnerung(naechsteErinnerung);
+            zuBearbeitendeBewerbung.setErinnerungAktiv(erinnerungAktivBox.isSelected());
 
             Datenbank.aktualisieren(zuBearbeitendeBewerbung);
             applicationsController.bewerbungAktualisieren(zuBearbeitendeBewerbung);

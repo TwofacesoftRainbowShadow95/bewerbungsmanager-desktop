@@ -52,7 +52,8 @@ public class Datenbank {
                     erinnerungs_intervall INTEGER,
                     naechste_erinnerung TEXT,
                     kontakt TEXT,
-                    notizen TEXT)""";
+                    notizen TEXT,
+                    erinnerung_aktiv INTEGER DEFAULT 1)""";
 
             statement.execute(sql);
 
@@ -60,6 +61,13 @@ public class Datenbank {
                     "naechste_erinnerung")) {
                 if (!spalten.next()) {
                     statement.execute("ALTER TABLE bewerbungen ADD COLUMN naechste_erinnerung TEXT");
+                }
+            }
+
+            try (ResultSet spalten = verbindung.getMetaData().getColumns(null, null, "bewerbungen",
+                    "erinnerung_aktiv")) {
+                if (!spalten.next()) {
+                    statement.execute("ALTER TABLE bewerbungen ADD COLUMN erinnerung_aktiv INTEGER DEFAULT 1");
                 }
             }
 
@@ -83,8 +91,8 @@ public class Datenbank {
     public static void speichern(Bewerbung bewerbung) {
         String sql = """
                 INSERT INTO bewerbungen
-                (unternehmen, stelle, status, erinnerungs_intervall, naechste_erinnerung)
-                VALUES(?, ?, ?, ?, ?)
+                (unternehmen, stelle, status, erinnerungs_intervall, naechste_erinnerung, erinnerung_aktiv)
+                VALUES(?, ?, ?, ?, ?, ?)
                 """;
 
         try (Connection verbindung = verbinden();
@@ -96,6 +104,7 @@ public class Datenbank {
             statement.setInt(4, bewerbung.getErinnerungsIntervall());
             statement.setString(5,
                     bewerbung.getNaechsteErinnerung() == null ? null : bewerbung.getNaechsteErinnerung().toString());
+            statement.setInt(6, bewerbung.isErinnerungAktiv() ? 1 : 0);
 
             statement.executeUpdate();
 
@@ -202,7 +211,8 @@ public class Datenbank {
                     stelle = ?,
                     status = ?,
                     erinnerungs_intervall = ?,
-                    naechste_erinnerung = ?
+                    naechste_erinnerung = ?,
+                    erinnerung_aktiv = ?
                 WHERE id = ?
                 """;
 
@@ -215,7 +225,8 @@ public class Datenbank {
             statement.setInt(4, bewerbung.getErinnerungsIntervall());
             statement.setString(5,
                     bewerbung.getNaechsteErinnerung() == null ? null : bewerbung.getNaechsteErinnerung().toString());
-            statement.setInt(6, bewerbung.getId());
+            statement.setInt(6, bewerbung.isErinnerungAktiv() ? 1 : 0);
+            statement.setInt(7, bewerbung.getId());
 
             statement.executeUpdate();
 
@@ -277,11 +288,13 @@ public class Datenbank {
                 int intervall = ergebnis.getInt("erinnerungs_intervall");
                 String erinnerungText = ergebnis.getString("naechste_erinnerung");
                 LocalDate naechsteErinnerung = erinnerungText == null ? null : LocalDate.parse(erinnerungText);
+                int erinnerungAktiv = ergebnis.getInt("erinnerung_aktiv");
 
                 Bewerbung neueBewerbung = new Bewerbung(id, unternehmen, stelle, status, intervall, naechsteErinnerung); // hier
                                                                                                                          // werden
                 // Java-Objekte erstellt (für die graphische Oberfläche zur Darstellung der
                 // Objekte der SQLite?) für die ArrayList als Ausgabe.
+                neueBewerbung.setErinnerungAktiv(erinnerungAktiv == 1);
 
                 bewerbungen.add(neueBewerbung);
             }

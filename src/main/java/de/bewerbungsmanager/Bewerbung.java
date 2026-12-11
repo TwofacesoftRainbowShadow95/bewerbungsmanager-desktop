@@ -11,6 +11,7 @@ public class Bewerbung {
     private int erinnerungsIntervall;
     private LocalDate naechsteErinnerung;
     private ArrayList<String> dokumente = new ArrayList<>();
+    private boolean erinnerungAktiv = true;
 
     public Bewerbung(int id, String unternehmen, String stelle, String status, int erinnerungsIntervall,
             LocalDate naechsteErinnerung) {
@@ -82,5 +83,13 @@ public class Bewerbung {
 
     public ArrayList<String> getDokumente() {
         return dokumente;
+    }
+
+    public boolean isErinnerungAktiv() {
+        return erinnerungAktiv;
+    }
+
+    public void setErinnerungAktiv(boolean erinnerungAktiv) {
+        this.erinnerungAktiv = erinnerungAktiv;
     }
 }

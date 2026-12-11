@@ -13,7 +13,7 @@
 
     <children>
         <Label text="Meine Bewerbungen"></Label>
-        <TableView fx:id="applicationsTable" prefHeight="250.0">
+        <TableView fx:id="applicationsTable" prefHeight="300.0">
             <columns>
                 <TableColumn fx:id="unternehmenColumn" text="Unternehmen"></TableColumn>
                 <TableColumn fx:id="stelleColumn" text="Stelle"></TableColumn>

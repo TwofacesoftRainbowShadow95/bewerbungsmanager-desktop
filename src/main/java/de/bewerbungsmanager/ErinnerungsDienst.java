@@ -32,7 +32,7 @@ public class ErinnerungsDienst {
 
             LocalDate erinnerung = bewerbung.getNaechsteErinnerung();
 
-            if (erinnerung != null && !erinnerung.isAfter(heute)) {
+            if (bewerbung.isErinnerungAktiv() && erinnerung != null && !erinnerung.isAfter(heute)) {
                 benachrichtigungAnzeigen("Bewerbungserinnerung",
                         "Von " + bewerbung.getUnternehmen() + " ist eine Rückmeldung fällig.");
 
