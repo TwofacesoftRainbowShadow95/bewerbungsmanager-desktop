@@ -51,6 +51,12 @@ public class ErinnerungsDienst {
         }
     }
 
+    public void stoppen() {
+        if (scheduler != null) {
+            scheduler.shutdown();
+        }
+    }
+
     private void benachrichtigungAnzeigen(String titel, String nachricht) {
         if (!SystemTray.isSupported()) {
             System.out.println("Systembenachrichtigungen werden nicht unterstützt!");

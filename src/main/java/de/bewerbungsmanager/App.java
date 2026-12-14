@@ -2,6 +2,7 @@ package de.bewerbungsmanager;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.image.Image;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -28,8 +29,17 @@ public class App extends Application {
 
         scene = new Scene(loadFXML("primary"), 700, 650);
         stage.setTitle("Mein BewerbungsManager");
+        Image icon = new Image(getClass().getResourceAsStream("/icons/bewerbungsmanager-icon.png"));
+        stage.getIcons().add(icon);
         stage.setScene(scene);
         stage.show();
+    }
+
+    @Override
+    public void stop() {
+        if (erinnerungsDienst != null) {
+            erinnerungsDienst.stoppen();
+        }
     }
 
     static void setRoot(String fxml) throws IOException {

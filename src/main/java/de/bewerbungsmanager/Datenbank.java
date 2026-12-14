@@ -88,7 +88,7 @@ public class Datenbank {
         }
     }
 
-    public static void speichern(Bewerbung bewerbung) {
+    public static boolean speichern(Bewerbung bewerbung) {
         String sql = """
                 INSERT INTO bewerbungen
                 (unternehmen, stelle, status, erinnerungs_intervall, naechste_erinnerung, erinnerung_aktiv)
@@ -118,10 +118,12 @@ public class Datenbank {
             }
 
             System.out.println("Bewerbung wurde gespeichert!");
+            return true;
 
         } catch (Exception e) {
             System.out.println("Fehler beim speichern der Bewerbung!");
             e.printStackTrace();
+            return false;
         }
     }
 
@@ -204,7 +206,7 @@ public class Datenbank {
         }
     }
 
-    public static void aktualisieren(Bewerbung bewerbung) {
+    public static boolean aktualisieren(Bewerbung bewerbung) {
         String sql = """
                 UPDATE bewerbungen
                 SET unternehmen = ?,
@@ -229,12 +231,13 @@ public class Datenbank {
             statement.setInt(7, bewerbung.getId());
 
             statement.executeUpdate();
-
             System.out.println("Bewerbung wurde aktualisiert!");
+            return true;
 
         } catch (Exception e) {
             System.out.println("Fehler beim Aktualisieren der Bewerbung!");
             e.printStackTrace();
+            return false;
         }
     }
 

@@ -8,6 +8,7 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
+import java.util.prefs.Preferences;
 
 public class NewApplicationController {
 
@@ -30,6 +31,8 @@ public class NewApplicationController {
 
     private Bewerbung zuBearbeitendeBewerbung;
 
+    private final Preferences einstellungen = Preferences.userNodeForPackage(NewApplicationController.class);
+
     @FXML
     private void initialize() {
         statusBox.getItems().addAll(
@@ -41,6 +44,8 @@ public class NewApplicationController {
                 "Zusage");
 
         statusBox.setValue("Noch nicht versendet");
+        int intervall = einstellungen.getInt("standardIntervall", 7);
+        erinnerungsIntervallField.setText(String.valueOf(intervall));
     }
 
     public void setApplicationsController(ApplicationsController controller) {
@@ -103,8 +108,19 @@ public class NewApplicationController {
             Bewerbung neueBewerbung = new Bewerbung(unternehmen, stelle, status, erinnerungsIntervall,
                     naechsteErinnerung);
             neueBewerbung.setErinnerungAktiv(erinnerungAktivBox.isSelected());
-            Datenbank.speichern(neueBewerbung);
-            applicationsController.bewerbungHinzufuegen(neueBewerbung);
+            boolean gespeichert = Datenbank.speichern(neueBewerbung);
+
+            if (gespeichert) {
+                applicationsController.bewerbungHinzufuegen(neueBewerbung);
+            } else {
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Speicherfehler");
+                alert.setHeaderText(null);
+                alert.setContentText("Die Bewerbung konnte nicht gespeichert werden.");
+                alert.showAndWait();
+                return;
+            }
+
         } else {
             zuBearbeitendeBewerbung.setUnternehmen(unternehmen);
             zuBearbeitendeBewerbung.setStelle(stelle);
@@ -113,8 +129,18 @@ public class NewApplicationController {
             zuBearbeitendeBewerbung.setNaechsteErinnerung(naechsteErinnerung);
             zuBearbeitendeBewerbung.setErinnerungAktiv(erinnerungAktivBox.isSelected());
 
-            Datenbank.aktualisieren(zuBearbeitendeBewerbung);
-            applicationsController.bewerbungAktualisieren(zuBearbeitendeBewerbung);
+            boolean aktualisiert = Datenbank.aktualisieren(zuBearbeitendeBewerbung);
+            if (aktualisiert) {
+                applicationsController.bewerbungAktualisieren(zuBearbeitendeBewerbung);
+            } else {
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Aktualisierungsfehler");
+                alert.setHeaderText(null);
+                alert.setContentText("Die Bewerbung konnte nicht aktualisiert werden.");
+                alert.showAndWait();
+                return;
+            }
+
         }
 
         unternehmenField.getScene().getWindow().hide();
