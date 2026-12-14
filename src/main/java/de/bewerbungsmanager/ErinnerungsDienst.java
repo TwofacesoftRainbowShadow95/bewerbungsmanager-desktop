@@ -13,6 +13,8 @@ import java.util.List;
 
 public class ErinnerungsDienst {
     private ScheduledExecutorService scheduler;
+    private SystemTray tray;
+    private TrayIcon trayIcon;
 
     public void starten() {
         scheduler = Executors.newSingleThreadScheduledExecutor();
@@ -55,6 +57,10 @@ public class ErinnerungsDienst {
         if (scheduler != null) {
             scheduler.shutdown();
         }
+
+        if (tray != null && trayIcon != null) {
+            tray.remove(trayIcon);
+        }
     }
 
     private void benachrichtigungAnzeigen(String titel, String nachricht) {
@@ -64,16 +70,16 @@ public class ErinnerungsDienst {
         }
 
         try {
-            SystemTray tray = SystemTray.getSystemTray();
+            tray = SystemTray.getSystemTray();
 
             BufferedImage bild = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
 
-            TrayIcon icon = new TrayIcon(bild, "BewerbungsManager");
+            trayIcon = new TrayIcon(bild, "BewerbungsManager");
 
-            icon.setImageAutoSize(true);
-            tray.add(icon);
+            trayIcon.setImageAutoSize(true);
+            tray.add(trayIcon);
 
-            icon.displayMessage(titel, nachricht, TrayIcon.MessageType.INFO);
+            trayIcon.displayMessage(titel, nachricht, TrayIcon.MessageType.INFO);
 
         } catch (AWTException e) {
             e.printStackTrace();

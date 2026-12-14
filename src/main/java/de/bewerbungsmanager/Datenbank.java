@@ -2,6 +2,7 @@ package de.bewerbungsmanager;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -121,8 +122,16 @@ public class Datenbank {
             return true;
 
         } catch (Exception e) {
-            System.out.println("Fehler beim speichern der Bewerbung!");
             e.printStackTrace();
+
+            javafx.application.Platform.runLater(() -> {
+                javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+                        javafx.scene.control.Alert.AlertType.ERROR);
+                alert.setTitle("Datenbankfehler");
+                alert.setHeaderText("Speichern fehlgeschlagen");
+                alert.setContentText(e.toString());
+                alert.showAndWait();
+            });
             return false;
         }
     }
