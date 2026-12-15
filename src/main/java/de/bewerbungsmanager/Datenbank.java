@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Datenbank {
+    private static String letzterSpeicherFehler;
 
     public static Connection verbinden() throws SQLException, java.io.IOException {
         Path datenOrdner = Path.of(System.getProperty("user.home"), "BewerbungsManager");
@@ -122,18 +123,14 @@ public class Datenbank {
             return true;
 
         } catch (Exception e) {
+            letzterSpeicherFehler = e.getClass().getName() + ": " + e.getMessage();
             e.printStackTrace();
-
-            javafx.application.Platform.runLater(() -> {
-                javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
-                        javafx.scene.control.Alert.AlertType.ERROR);
-                alert.setTitle("Datenbankfehler");
-                alert.setHeaderText("Speichern fehlgeschlagen");
-                alert.setContentText(e.toString());
-                alert.showAndWait();
-            });
             return false;
         }
+    }
+
+    public static String getLetzterSpeicherFehler() {
+        return letzterSpeicherFehler;
     }
 
     public static int dokumentSpeichern(int bewerbungId, String dateipfad) {
@@ -157,6 +154,7 @@ public class Datenbank {
 
         } catch (Exception e) {
             e.printStackTrace();
+            System.out.println("DETAILLIERTER SPEICHERFEHLER: " + e.getMessage());
         }
 
         return -1;

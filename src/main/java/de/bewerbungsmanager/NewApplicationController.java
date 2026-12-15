@@ -116,7 +116,8 @@ public class NewApplicationController {
                 Alert alert = new Alert(AlertType.ERROR);
                 alert.setTitle("Speicherfehler");
                 alert.setHeaderText(null);
-                alert.setContentText("Die Bewerbung konnte nicht gespeichert werden.");
+                alert.setContentText("Die Bewerbung konnte nicht gespeichert werden.\n\n"
+                        + Datenbank.getLetzterSpeicherFehler());
                 alert.showAndWait();
                 return;
             }
