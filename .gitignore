@@ -7,6 +7,10 @@ target/
 *.sqlite
 *.sqlite3
 
+# BewerbungsManager EXE-Version ausdrücklich einschließen
+!BewerbungsManager_1.0/
+!BewerbungsManager_1.0/**
+
 # Persöhnliche Bewerbungsunterlagen
 bewerbungsunterlagen/
 private/
